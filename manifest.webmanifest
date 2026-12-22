@@ -1,7 +1,7 @@
 {
   "name": "29 Chữ Cái Tiếng Việt",
   "short_name": "29 Chữ Cái",
-  "description": "Học 29 chữ cái tiếng Việt chuẩn, tập tô nét và ghép vần 5 thanh điệu với giọng VieNeu-TTS offline.",
+  "description": "Học 29 chữ cái tiếng Việt chuẩn, tập tô nét và ghép vần 6 thanh điệu với giọng VieNeu-TTS offline.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f0f9ff",

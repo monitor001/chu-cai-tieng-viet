@@ -5,9 +5,21 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
 let voiceEl = null;
+let voiceToken = 0;
+
+function clearQuizTimer() {
+  if (state?.quizTimer) {
+    clearTimeout(state.quizTimer);
+    state.quizTimer = null;
+  }
+}
 
 function stopVoice() {
+  voiceToken += 1;
+  clearQuizTimer();
   if (voiceEl) {
+    voiceEl.onended = null;
+    voiceEl.onerror = null;
     try { voiceEl.pause(); voiceEl.currentTime = 0; } catch { /* ignore */ }
     voiceEl = null;
   }
@@ -18,20 +30,41 @@ function stopVoice() {
 
 function speakAudio(key, fallbackText, onEnd) {
   stopVoice();
+  const token = voiceToken;
+  let done = false;
+  let fallbackTimer = null;
+  const finish = () => {
+    if (done || token !== voiceToken) return;
+    done = true;
+    clearTimeout(fallbackTimer);
+    if (onEnd) onEnd();
+  };
   const fallback = () => {
-    if (!('speechSynthesis' in window)) return;
-    const u = new SpeechSynthesisUtterance(fallbackText);
-    u.lang = 'vi-VN';
-    u.rate = 0.9;
-    if (onEnd) u.onend = onEnd;
-    window.speechSynthesis.speak(u);
+    if (token !== voiceToken) return;
+    if (!('speechSynthesis' in window)) {
+      finish();
+      return;
+    }
+    try {
+      const u = new SpeechSynthesisUtterance(fallbackText);
+      u.lang = 'vi-VN';
+      u.rate = 0.9;
+      if (onEnd) {
+        u.onend = finish;
+        u.onerror = finish;
+        fallbackTimer = setTimeout(finish, 3000);
+      }
+      window.speechSynthesis.speak(u);
+    } catch {
+      finish();
+    }
   };
   if (!key) { fallback(); return; }
   const el = new Audio(`./assets/audio/${key}.mp3?v=2`);
   voiceEl = el;
-  el.onended = () => { voiceEl = null; if (onEnd) onEnd(); };
-  el.onerror = () => { voiceEl = null; fallback(); };
-  el.play().catch(() => { voiceEl = null; fallback(); });
+  el.onended = () => { if (voiceEl === el) voiceEl = null; finish(); };
+  el.onerror = () => { if (voiceEl === el) voiceEl = null; fallback(); };
+  el.play().catch(() => { if (voiceEl === el) voiceEl = null; fallback(); });
 }
 
 const ALL_TONE_ITEMS = TONE_FAMILIES.flatMap((f) => f.items);
@@ -43,6 +76,8 @@ const state = {
   familyId: 'ba',
   quizMode: 'listen',
   quizIdx: 0,
+  quizTimer: null,
+  quizLocked: false,
   buildSel: { onset: '', rhyme: '', tone: 'ngang' },
   penColor: '#0ea5e9',
   drawing: false,
@@ -120,7 +155,7 @@ function drawGuideLetter() {
   ctx.stroke();
 
   ctx.save();
-  ctx.font = '800 210px "Baloo 2", sans-serif';
+  ctx.font = '800 210px "Baloo 2", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(14, 165, 233, 0.14)';
@@ -169,6 +204,7 @@ function setupCanvas() {
   canvas.addEventListener('touchstart', start, { passive: false });
   canvas.addEventListener('touchmove', move, { passive: false });
   window.addEventListener('touchend', end);
+  window.addEventListener('touchcancel', end);
 
   $('#colorDots').innerHTML = COLORS.map((c) =>
     `<button class="c-dot ${c === state.penColor ? 'active' : ''}" data-c="${c}" style="background:${c}" type="button" aria-label="Chọn màu"></button>`
@@ -233,8 +269,36 @@ function renderTones() {
   });
 }
 
+const TONE_ID_MAP = {
+  ngang: 'ngang',
+  huyen: 'huyen',
+  'huyền': 'huyen',
+  sac: 'sac',
+  'sắc': 'sac',
+  hoi: 'hoi',
+  'hỏi': 'hoi',
+  nga: 'nga',
+  'ngã': 'nga',
+  nang: 'nang',
+  'nặng': 'nang',
+};
+
+function scheduleNextQuiz(delay, resetBuild = false) {
+  clearQuizTimer();
+  const mode = state.quizMode;
+  state.quizTimer = setTimeout(() => {
+    state.quizTimer = null;
+    if (state.tab !== 'quiz' || state.quizMode !== mode) return;
+    state.quizIdx += 1;
+    if (resetBuild) state.buildSel = { onset: '', rhyme: '', tone: 'ngang' };
+    renderQuiz();
+  }, delay);
+}
+
 /* ===== TAB 4: 3 DẠNG BÀI TẬP GHÉP VẦN ĐA DẠNG ===== */
 function renderQuiz() {
+  clearQuizTimer();
+  state.quizLocked = false;
   const body = $('#quizBody');
 
   if (state.quizMode === 'listen') {
@@ -253,19 +317,24 @@ function renderQuiz() {
       <div class="quiz-feedback" id="quizFb"></div>
     `;
 
-    const playQ = () => speakAudio(target.key, target.tts);
+    const playQ = () => {
+      if (state.quizLocked) return;
+      speakAudio(target.key, target.tts);
+    };
     $('#btnReplayListen').addEventListener('click', playQ);
     playQ();
 
     $$('.quiz-opt', body).forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (state.quizLocked) return;
         if (btn.dataset.k === target.key) {
+          state.quizLocked = true;
+          $$('.quiz-opt', body).forEach((b) => { b.disabled = true; });
+          $('#btnReplayListen').disabled = true;
           btn.classList.add('ok');
           $('#quizFb').classList.remove('bad');
           $('#quizFb').textContent = `🎉 Giỏi lắm! Đúng là tiếng "${target.word}" (${target.meaning})!`;
-          speakAudio('praise-ok', 'Giỏi lắm! Bé chọn đúng rồi!', () => {
-            setTimeout(() => { state.quizIdx += 1; renderQuiz(); }, 600);
-          });
+          speakAudio('praise-ok', 'Giỏi lắm! Bé chọn đúng rồi!', () => scheduleNextQuiz(600));
         } else {
           btn.classList.add('bad');
           $('#quizFb').classList.add('bad');
@@ -319,22 +388,35 @@ function renderQuiz() {
       <div class="quiz-feedback" id="quizFb"></div>
     `;
 
-    $$('[data-b-onset]', body).forEach((b) => b.addEventListener('click', () => { state.buildSel.onset = b.dataset.bOnset; renderQuiz(); }));
-    $$('[data-b-rhyme]', body).forEach((b) => b.addEventListener('click', () => { state.buildSel.rhyme = b.dataset.bRhyme; renderQuiz(); }));
-    $$('[data-b-tone]', body).forEach((b) => b.addEventListener('click', () => { state.buildSel.tone = b.dataset.bTone; renderQuiz(); }));
-    $('#btnHintBuild').addEventListener('click', () => speakAudio(item.audioKey, item.hint));
+    $$('[data-b-onset]', body).forEach((b) => b.addEventListener('click', () => {
+      if (state.quizLocked) return;
+      state.buildSel.onset = b.dataset.bOnset;
+      renderQuiz();
+    }));
+    $$('[data-b-rhyme]', body).forEach((b) => b.addEventListener('click', () => {
+      if (state.quizLocked) return;
+      state.buildSel.rhyme = b.dataset.bRhyme;
+      renderQuiz();
+    }));
+    $$('[data-b-tone]', body).forEach((b) => b.addEventListener('click', () => {
+      if (state.quizLocked) return;
+      state.buildSel.tone = b.dataset.bTone;
+      renderQuiz();
+    }));
+    $('#btnHintBuild').addEventListener('click', () => {
+      if (state.quizLocked) return;
+      speakAudio(item.audioKey, item.hint);
+    });
     $('#btnCheckBuild').addEventListener('click', () => {
-      const ok = state.buildSel.onset === item.onset && state.buildSel.rhyme === item.rhyme && state.buildSel.tone === item.tone;
+      if (state.quizLocked) return;
+      const expectedTone = TONE_ID_MAP[item.tone] || item.tone;
+      const ok = state.buildSel.onset === item.onset && state.buildSel.rhyme === item.rhyme && state.buildSel.tone === expectedTone;
       if (ok) {
+        state.quizLocked = true;
+        $$('button', body).forEach((b) => { b.disabled = true; });
         $('#quizFb').classList.remove('bad');
         $('#quizFb').textContent = `🎉 Tuyệt vời! Bé ghép đúng tiếng "${item.result}" (${item.hint})!`;
-        speakAudio(item.audioKey, item.hint, () => {
-          setTimeout(() => {
-            state.quizIdx += 1;
-            state.buildSel = { onset: '', rhyme: '', tone: 'ngang' };
-            renderQuiz();
-          }, 700);
-        });
+        speakAudio(item.audioKey, item.hint, () => scheduleNextQuiz(700, true));
       } else {
         $('#quizFb').classList.add('bad');
         $('#quizFb').textContent = 'Gần đúng rồi! Bé nghe gợi ý và thử chọn lại âm/dấu nhé!';
@@ -356,18 +438,23 @@ function renderQuiz() {
     </div>
     <div class="quiz-feedback" id="quizFb"></div>
   `;
-  $('#btnHintFill').addEventListener('click', () => speakAudio(item.audioKey, item.fullWord));
+  $('#btnHintFill').addEventListener('click', () => {
+    if (state.quizLocked) return;
+    speakAudio(item.audioKey, item.fullWord);
+  });
   speakAudio(item.audioKey, item.fullWord);
 
   $$('.quiz-opt', body).forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (state.quizLocked) return;
       if (btn.dataset.c === item.answer) {
+        state.quizLocked = true;
+        $$('.quiz-opt', body).forEach((b) => { b.disabled = true; });
+        $('#btnHintFill').disabled = true;
         btn.classList.add('ok');
         $('#quizFb').classList.remove('bad');
         $('#quizFb').textContent = `🎉 Chính xác! Đáp án là "${item.answer}" (${item.fullWord})!`;
-        speakAudio('praise-ok', 'Giỏi lắm! Bé chọn đúng rồi!', () => {
-          setTimeout(() => { state.quizIdx += 1; renderQuiz(); }, 600);
-        });
+        speakAudio('praise-ok', 'Giỏi lắm! Bé chọn đúng rồi!', () => scheduleNextQuiz(600));
       } else {
         btn.classList.add('bad');
         $('#quizFb').classList.add('bad');
@@ -380,6 +467,7 @@ function renderQuiz() {
 
 function switchTab(tab) {
   stopVoice();
+  state.quizLocked = false;
   state.tab = tab;
   $$('.tab-btn').forEach((b) => {
     const on = b.dataset.tab === tab;
@@ -409,6 +497,7 @@ function bindEvents() {
   $$('[data-qmode]').forEach((b) => {
     b.addEventListener('click', () => {
       stopVoice();
+      state.quizLocked = false;
       state.quizMode = b.dataset.qmode;
       state.quizIdx = 0;
       state.buildSel = { onset: '', rhyme: '', tone: 'ngang' };

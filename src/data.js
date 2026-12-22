@@ -135,7 +135,7 @@ export const DIGRAPHS = [
 // CẤP ĐỘ 3 (GDPT 2018): 10 Vần đơn giản có âm cuối & nguyên âm đôi
 export const SIMPLE_RHYMES = [
   { key: 'rh-an', rhyme: 'an', word: 'bàn', spell: 'bờ an ban huyền bàn', emoji: '🪑', meaning: 'Cái bàn', tts: 'Vần an. bờ an ban huyền bàn. cái bàn.' },
-  { key: 'rh-at', rhyme: 'at', word: 'bát', spell: 'bờ at bat sắc bát', emoji: '🥣', meaning: 'Cái bát', tts: 'Vần át. bờ át bát sắc bát. cái bát.' },
+  { key: 'rh-at', rhyme: 'at', word: 'bát', spell: 'bờ át bát sắc bát', emoji: '🥣', meaning: 'Cái bát', tts: 'Vần át. bờ át bát sắc bát. cái bát.' },
   { key: 'rh-am', rhyme: 'am', word: 'cam', spell: 'cờ am cam', emoji: '🍊', meaning: 'Quả cam', tts: 'Vần am. cờ am cam. quả cam.' },
   { key: 'rh-ao', rhyme: 'ao', word: 'sao', spell: 'sờ ao sao', emoji: '⭐', meaning: 'Ngôi sao', tts: 'Vần ao. sờ ao sao. ngôi sao.' },
   { key: 'rh-ai', rhyme: 'ai', word: 'mai', spell: 'mờ ai mai', emoji: '🌼', meaning: 'Hoa mai', tts: 'Vần ai. mờ ai mai. hoa mai.' },
@@ -148,14 +148,14 @@ export const SIMPLE_RHYMES = [
 
 // DẠNG BÀI TẬP 2: Tự ghép [Âm đầu] + [Vần] + [Dấu thanh]
 export const BUILD_EXERCISES = [
-  { emoji: '🐟', hint: 'Con cá', onset: 'c', rhyme: 'a', tone: 'sắc', result: 'cá', audioKey: 't-ca-sac', onsets: ['b', 'c', 'm'], rhymes: ['a', 'o', 'e'] },
-  { emoji: '👵', hint: 'Bà ngoại', onset: 'b', rhyme: 'a', tone: 'huyền', result: 'bà', audioKey: 't-ba-huyen', onsets: ['b', 'c', 'l'], rhymes: ['a', 'e', 'i'] },
-  { emoji: '👶', hint: 'Em bé', onset: 'b', rhyme: 'e', tone: 'sắc', result: 'bé', audioKey: 't-be-sac', onsets: ['b', 'm', 'c'], rhymes: ['a', 'e', 'o'] },
-  { emoji: '💛', hint: 'Mẹ yêu', onset: 'm', rhyme: 'e', tone: 'nặng', result: 'mẹ', audioKey: 't-me-nang', onsets: ['b', 'm', 'l'], rhymes: ['a', 'e', 'o'] },
-  { emoji: '🐄', hint: 'Con bò', onset: 'b', rhyme: 'o', tone: 'huyền', result: 'bò', audioKey: 't-bo-huyen', onsets: ['b', 'c', 'm'], rhymes: ['a', 'o', 'i'] },
-  { emoji: '🍃', hint: 'Chiếc lá', onset: 'l', rhyme: 'a', tone: 'sắc', result: 'lá', audioKey: 't-la-sac', onsets: ['b', 'l', 'c'], rhymes: ['a', 'e', 'o'] },
-  { emoji: '🕊️', hint: 'Con cò', onset: 'c', rhyme: 'o', tone: 'huyền', result: 'cò', audioKey: 't-co-huyen', onsets: ['b', 'c', 'l'], rhymes: ['a', 'o', 'e'] },
-  { emoji: '🎃', hint: 'Quả bí', onset: 'b', rhyme: 'i', tone: 'sắc', result: 'bí', audioKey: 't-bi-sac', onsets: ['b', 'm', 'c'], rhymes: ['a', 'e', 'i'] },
+  { emoji: '🐟', hint: 'Con cá', onset: 'c', rhyme: 'a', tone: 'sac', result: 'cá', audioKey: 't-ca-sac', onsets: ['b', 'c', 'm'], rhymes: ['a', 'o', 'e'] },
+  { emoji: '👵', hint: 'Bà ngoại', onset: 'b', rhyme: 'a', tone: 'huyen', result: 'bà', audioKey: 't-ba-huyen', onsets: ['b', 'c', 'l'], rhymes: ['a', 'e', 'i'] },
+  { emoji: '👶', hint: 'Em bé', onset: 'b', rhyme: 'e', tone: 'sac', result: 'bé', audioKey: 't-be-sac', onsets: ['b', 'm', 'c'], rhymes: ['a', 'e', 'o'] },
+  { emoji: '💛', hint: 'Mẹ yêu', onset: 'm', rhyme: 'e', tone: 'nang', result: 'mẹ', audioKey: 't-me-nang', onsets: ['b', 'm', 'l'], rhymes: ['a', 'e', 'o'] },
+  { emoji: '🐄', hint: 'Con bò', onset: 'b', rhyme: 'o', tone: 'huyen', result: 'bò', audioKey: 't-bo-huyen', onsets: ['b', 'c', 'm'], rhymes: ['a', 'o', 'i'] },
+  { emoji: '🍃', hint: 'Chiếc lá', onset: 'l', rhyme: 'a', tone: 'sac', result: 'lá', audioKey: 't-la-sac', onsets: ['b', 'l', 'c'], rhymes: ['a', 'e', 'o'] },
+  { emoji: '🕊️', hint: 'Con cò', onset: 'c', rhyme: 'o', tone: 'huyen', result: 'cò', audioKey: 't-co-huyen', onsets: ['b', 'c', 'l'], rhymes: ['a', 'o', 'e'] },
+  { emoji: '🎃', hint: 'Quả bí', onset: 'b', rhyme: 'i', tone: 'sac', result: 'bí', audioKey: 't-bi-sac', onsets: ['b', 'm', 'c'], rhymes: ['a', 'e', 'i'] },
 ];
 
 // DẠNG BÀI TẬP 3: Điền chữ cái / vần còn thiếu
