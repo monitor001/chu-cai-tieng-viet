@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>29 Chữ Cái Tiếng Việt — Học Chữ, Tập Tô &amp; Ghép Vần</title>
+  <meta name="description" content="Học 29 chữ cái tiếng Việt chuẩn có dấu, tập tô nét chấm trên bảng vẽ và ghép vần 5 thanh điệu với giọng đọc VieNeu-TTS offline." />
+  <meta name="theme-color" content="#0ea5e9" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🔤</span>
+      <div>
+        <div class="brand-title">29 Chữ Cái Tiếng Việt</div>
+        <div class="brand-sub">Học phát âm · Tập tô nét · Ghép vần vui</div>
+      </div>
+    </div>
+    <div class="stat-pill" title="Số chữ bé đã học">
+      <span aria-hidden="true">⭐</span>
+      <span id="topProgress">0/29</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="board" role="tab" aria-selected="true" type="button">🔤 Bảng 29 Chữ Cái</button>
+      <button class="tab-btn" data-tab="trace" role="tab" aria-selected="false" type="button">✏️ Bé Tập Tô Chữ</button>
+      <button class="tab-btn" data-tab="tones" role="tab" aria-selected="false" type="button">🧩 Ghép Vần &amp; 5 Dấu</button>
+    </nav>
+
+    <!-- TAB 1: BẢNG 29 CHỮ CÁI -->
+    <section class="panel" id="panelBoard">
+      <div class="spotlight" id="letterSpotlight">
+        <div class="spot-char" id="spotChar">A a</div>
+        <div class="spot-info">
+          <div class="spot-emoji" id="spotEmoji">🍎</div>
+          <h2 id="spotWord">Quả na</h2>
+          <p id="spotHint">Chạm vào từng chữ cái bên dưới để nghe phát âm tiếng Việt chuẩn nhé!</p>
+          <div class="spot-actions">
+            <button class="btn-sky" id="btnSpeakLetter" type="button">🔊 Nghe phát âm</button>
+            <button class="btn-amber" id="btnGoTrace" type="button">✏️ Tập tô chữ này</button>
+          </div>
+        </div>
+      </div>
+      <div class="alphabet-grid" id="alphabetGrid"></div>
+    </section>
+
+    <!-- TAB 2: TẬP TÔ CHỮ -->
+    <section class="panel" id="panelTrace" hidden>
+      <div class="card trace-wrap">
+        <div class="trace-top">
+          <button class="btn-ghost" id="btnPrevTrace" type="button">← Chữ trước</button>
+          <h2 id="traceTitle">Tập tô chữ A</h2>
+          <button class="btn-ghost" id="btnNextTrace" type="button">Chữ sau →</button>
+        </div>
+        <div class="canvas-box">
+          <canvas id="traceCanvas" width="360" height="320"></canvas>
+        </div>
+        <div class="trace-tools">
+          <div class="color-dots" id="colorDots"></div>
+          <button class="btn-ghost" id="btnClearTrace" type="button">🧹 Xóa vẽ lại</button>
+          <button class="btn-sky" id="btnDoneTrace" type="button">⭐ Bé tô xong rồi!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GHÉP VẦN & 5 THANH ĐIỆU -->
+    <section class="panel" id="panelTones" hidden>
+      <div class="card">
+        <h2 style="margin-bottom:6px;">🧩 Ghép Tiếng &amp; 5 Thanh Điệu Tiếng Việt</h2>
+        <p style="color:var(--muted);margin-bottom:16px;">Chọn một tiếng gốc rồi chạm vào các dấu thanh (không dấu, huyền, sắc, hỏi, ngã, nặng) để nghe cách đọc thay đổi nhé!</p>
+        <div class="word-families" id="wordFamilies"></div>
+        <div class="tone-cards" id="toneCards"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

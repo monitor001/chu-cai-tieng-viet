@@ -1,0 +1,92 @@
+// 29 chữ cái tiếng Việt chuẩn Bộ GD&ĐT + bộ ghép vần 5 thanh điệu cho bé mầm non (4–6 tuổi)
+
+export const VI_ALPHABET = [
+  { key: 'a', upper: 'A', lower: 'a', name: 'a', word: 'Quả na', emoji: '🍈' },
+  { key: 'aw', upper: 'Ă', lower: 'ă', name: 'á', word: 'Mặt trăng', emoji: '🌙' },
+  { key: 'aa', upper: 'Â', lower: 'â', name: 'ớ', word: 'Cái cân', emoji: '⚖️' },
+  { key: 'b', upper: 'B', lower: 'b', name: 'bờ', word: 'Quả bóng', emoji: '⚽' },
+  { key: 'c', upper: 'C', lower: 'c', name: 'cờ', word: 'Con cá', emoji: '🐟' },
+  { key: 'd', upper: 'D', lower: 'd', name: 'dờ', word: 'Quả dưa hấu', emoji: '🍉' },
+  { key: 'dd', upper: 'Đ', lower: 'đ', name: 'đờ', word: 'Đèn ông sao', emoji: '🏮' },
+  { key: 'e', upper: 'E', lower: 'e', name: 'e', word: 'Em bé', emoji: '👶' },
+  { key: 'ee', upper: 'Ê', lower: 'ê', name: 'ê', word: 'Con ếch', emoji: '🐸' },
+  { key: 'g', upper: 'G', lower: 'g', name: 'gờ', word: 'Con gà', emoji: '🐔' },
+  { key: 'h', upper: 'H', lower: 'h', name: 'hờ', word: 'Bông hoa', emoji: '🌸' },
+  { key: 'i', upper: 'I', lower: 'i', name: 'i', word: 'Viên bi', emoji: '🔮' },
+  { key: 'k', upper: 'K', lower: 'k', name: 'ca', word: 'Cây kem', emoji: '🍦' },
+  { key: 'l', upper: 'L', lower: 'l', name: 'lờ', word: 'Chiếc lá', emoji: '🍃' },
+  { key: 'm', upper: 'M', lower: 'm', name: 'mờ', word: 'Con mèo', emoji: '🐱' },
+  { key: 'n', upper: 'N', lower: 'n', name: 'nờ', word: 'Cái nơ', emoji: '🎀' },
+  { key: 'o', upper: 'O', lower: 'o', name: 'o', word: 'Con ong', emoji: '🐝' },
+  { key: 'oo', upper: 'Ô', lower: 'ô', name: 'ô', word: 'Cái ô', emoji: '☂️' },
+  { key: 'ow', upper: 'Ơ', lower: 'ơ', name: 'ơ', word: 'Quả bơ', emoji: '🥑' },
+  { key: 'p', upper: 'P', lower: 'p', name: 'pờ', word: 'Đèn pin', emoji: '🔦' },
+  { key: 'q', upper: 'Q', lower: 'q', name: 'cu', word: 'Hộp quà', emoji: '🎁' },
+  { key: 'r', upper: 'R', lower: 'r', name: 'rờ', word: 'Con rùa', emoji: '🐢' },
+  { key: 's', upper: 'S', lower: 's', name: 'sờ', word: 'Con sóc', emoji: '🐿️' },
+  { key: 't', upper: 'T', lower: 't', name: 'tờ', word: 'Quả táo', emoji: '🍎' },
+  { key: 'u', upper: 'U', lower: 'u', name: 'u', word: 'Quả đu đủ', emoji: '🥭' },
+  { key: 'uw', upper: 'Ư', lower: 'ư', name: 'ư', word: 'Sư tử', emoji: '🦁' },
+  { key: 'v', upper: 'V', lower: 'v', name: 'vờ', word: 'Con vịt', emoji: '🦆' },
+  { key: 'x', upper: 'X', lower: 'x', name: 'xờ', word: 'Xe đạp', emoji: '🚲' },
+  { key: 'y', upper: 'Y', lower: 'y', name: 'i dài', word: 'Y tá', emoji: '🩺' },
+];
+
+export const TONE_FAMILIES = [
+  {
+    id: 'ba',
+    label: 'b + a',
+    items: [
+      { key: 't-ba', word: 'ba', tone: 'Không dấu', meaning: '👨 Ba (bố)' },
+      { key: 't-ba-huyen', word: 'bà', tone: 'Dấu huyền', meaning: '👵 Bà ngoại' },
+      { key: 't-ba-sac', word: 'bá', tone: 'Dấu sắc', meaning: '🌳 Cây bá' },
+      { key: 't-ba-hoi', word: 'bả', tone: 'Dấu hỏi', meaning: '✨ Tiếng bả' },
+      { key: 't-ba-nga', word: 'bã', tone: 'Dấu ngã', meaning: '🍵 Bã trà' },
+      { key: 't-ba-nang', word: 'bạ', tone: 'Dấu nặng', meaning: '📖 Danh bạ' },
+    ],
+  },
+  {
+    id: 'ca',
+    label: 'c + a',
+    items: [
+      { key: 't-ca', word: 'ca', tone: 'Không dấu', meaning: '🎵 Ca hát' },
+      { key: 't-ca-huyen', word: 'cà', tone: 'Dấu huyền', meaning: '🍅 Quả cà' },
+      { key: 't-ca-sac', word: 'cá', tone: 'Dấu sắc', meaning: '🐟 Con cá' },
+      { key: 't-ca-hoi', word: 'cả', tone: 'Dấu hỏi', meaning: '🏠 Cả nhà' },
+      { key: 't-ca-nang', word: 'cạ', tone: 'Dấu nặng', meaning: '🤝 Bạn cạ' },
+    ],
+  },
+  {
+    id: 'co',
+    label: 'c + o',
+    items: [
+      { key: 't-co', word: 'co', tone: 'Không dấu', meaning: '💪 Co tay' },
+      { key: 't-co-huyen', word: 'cò', tone: 'Dấu huyền', meaning: '🕊️ Con cò' },
+      { key: 't-co-sac', word: 'có', tone: 'Dấu sắc', meaning: '✅ Có mặt' },
+      { key: 't-co-hoi', word: 'cỏ', tone: 'Dấu hỏi', meaning: '🌿 Bãi cỏ' },
+      { key: 't-co-nang', word: 'cọ', tone: 'Dấu nặng', meaning: '🖌️ Cây cọ' },
+    ],
+  },
+  {
+    id: 'be',
+    label: 'b + e',
+    items: [
+      { key: 't-be', word: 'be', tone: 'Không dấu', meaning: '🐐 Kêu be be' },
+      { key: 't-be-huyen', word: 'bè', tone: 'Dấu huyền', meaning: '⛵ Cái bè' },
+      { key: 't-be-sac', word: 'bé', tone: 'Dấu sắc', meaning: '👶 Em bé' },
+      { key: 't-be-hoi', word: 'bẻ', tone: 'Dấu hỏi', meaning: '🌽 Bẻ bắp' },
+      { key: 't-be-nang', word: 'bẹ', tone: 'Dấu nặng', meaning: '🌱 Bẹ chuối' },
+    ],
+  },
+  {
+    id: 'me',
+    label: 'm + e',
+    items: [
+      { key: 't-me', word: 'me', tone: 'Không dấu', meaning: '🌿 Quả me' },
+      { key: 't-me-huyen', word: 'mè', tone: 'Dấu huyền', meaning: '🐟 Cá mè' },
+      { key: 't-me-sac', word: 'mé', tone: 'Dấu sắc', meaning: '🌊 Mé nước' },
+      { key: 't-me-hoi', word: 'mẻ', tone: 'Dấu hỏi', meaning: '🥣 Mẻ bánh' },
+      { key: 't-me-nang', word: 'mẹ', tone: 'Dấu nặng', meaning: '💛 Mẹ yêu' },
+    ],
+  },
+];
