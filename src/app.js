@@ -1,4 +1,4 @@
-import { VI_ALPHABET, TONE_FAMILIES } from './data.js';
+import { VI_ALPHABET, TONE_FAMILIES, DIGRAPHS, SIMPLE_RHYMES, BUILD_EXERCISES, FILL_EXERCISES } from './data.js';
 
 const STORAGE_KEY = 'chu-cai-tieng-viet-v1';
 const $ = (s, el = document) => el.querySelector(s);
@@ -16,27 +16,34 @@ function stopVoice() {
   }
 }
 
-function speakAudio(key, fallbackText) {
+function speakAudio(key, fallbackText, onEnd) {
   stopVoice();
   const fallback = () => {
     if (!('speechSynthesis' in window)) return;
     const u = new SpeechSynthesisUtterance(fallbackText);
     u.lang = 'vi-VN';
     u.rate = 0.9;
+    if (onEnd) u.onend = onEnd;
     window.speechSynthesis.speak(u);
   };
   if (!key) { fallback(); return; }
-  const el = new Audio(`./assets/audio/${key}.mp3`);
+  const el = new Audio(`./assets/audio/${key}.mp3?v=2`);
   voiceEl = el;
-  el.onended = () => { voiceEl = null; };
+  el.onended = () => { voiceEl = null; if (onEnd) onEnd(); };
   el.onerror = () => { voiceEl = null; fallback(); };
   el.play().catch(() => { voiceEl = null; fallback(); });
 }
 
+const ALL_TONE_ITEMS = TONE_FAMILIES.flatMap((f) => f.items);
+
 const state = {
   tab: 'board',
   idx: 0,
+  phonicsLevel: '1',
   familyId: 'ba',
+  quizMode: 'listen',
+  quizIdx: 0,
+  buildSel: { onset: '', rhyme: '', tone: 'ngang' },
   penColor: '#0ea5e9',
   drawing: false,
   doneKeys: loadDone(),
@@ -69,12 +76,13 @@ function updateTopProgress() {
   $('#topProgress').textContent = `${state.doneKeys.length}/${VI_ALPHABET.length}`;
 }
 
+/* ===== TAB 1: BẢNG 29 CHỮ CÁI ===== */
 function renderBoard() {
   const item = VI_ALPHABET[state.idx];
   $('#spotChar').textContent = `${item.upper} ${item.lower}`;
   $('#spotEmoji').textContent = item.emoji;
   $('#spotWord').textContent = item.word;
-  $('#spotHint').textContent = `Chữ ${item.upper} đọc là "${item.name}" — Ví dụ: ${item.word}.`;
+  $('#spotHint').textContent = `Chữ ${item.upper} phát âm chuẩn là "${item.name}" — Ví dụ: ${item.word}.`;
 
   $('#alphabetGrid').innerHTML = VI_ALPHABET.map((l, i) => `
     <button class="alpha-btn ${i === state.idx ? 'active' : ''} ${state.doneKeys.includes(l.key) ? 'done' : ''}" data-i="${i}" type="button">
@@ -94,7 +102,7 @@ function renderBoard() {
   });
 }
 
-/* ===== CANVAS TẬP TÔ ===== */
+/* ===== TAB 2: CANVAS TẬP TÔ ===== */
 const COLORS = ['#0ea5e9', '#ef4444', '#f59e0b', '#22c55e', '#a855f7', '#ec4899'];
 
 function drawGuideLetter() {
@@ -104,7 +112,6 @@ function drawGuideLetter() {
   $('#traceTitle').textContent = `Tập tô chữ ${item.upper} (${item.word})`;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  // Đường kẻ ô ly mờ
   ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -112,7 +119,6 @@ function drawGuideLetter() {
   ctx.moveTo(0, 240); ctx.lineTo(canvas.width, 240);
   ctx.stroke();
 
-  // Chữ mẫu nét đứt
   ctx.save();
   ctx.font = '800 210px "Baloo 2", sans-serif';
   ctx.textAlign = 'center';
@@ -129,7 +135,6 @@ function drawGuideLetter() {
 function setupCanvas() {
   const canvas = $('#traceCanvas');
   const ctx = canvas.getContext('2d');
-
   const getPos = (e) => {
     const r = canvas.getBoundingClientRect();
     const pt = e.touches ? e.touches[0] : e;
@@ -138,7 +143,6 @@ function setupCanvas() {
       y: ((pt.clientY - r.top) / r.height) * canvas.height,
     };
   };
-
   const start = (e) => {
     e.preventDefault();
     state.drawing = true;
@@ -177,7 +181,13 @@ function setupCanvas() {
   });
 }
 
+/* ===== TAB 3: HỌC GHÉP VẦN 3 CẤP ĐỘ (100% VIENEU-TTS) ===== */
 function renderTones() {
+  $('#phonicsLevel1').hidden = state.phonicsLevel !== '1';
+  $('#phonicsLevel2').hidden = state.phonicsLevel !== '2';
+  $('#phonicsLevel3').hidden = state.phonicsLevel !== '3';
+
+  // Cấp độ 1
   $('#wordFamilies').innerHTML = TONE_FAMILIES.map((f) =>
     `<button class="fam-btn ${f.id === state.familyId ? 'active' : ''}" data-fam="${f.id}" type="button">${f.label}</button>`
   ).join('');
@@ -190,16 +200,180 @@ function renderTones() {
 
   const fam = TONE_FAMILIES.find((f) => f.id === state.familyId) || TONE_FAMILIES[0];
   $('#toneCards').innerHTML = fam.items.map((it) => `
-    <button class="tone-card" data-key="${it.key}" data-word="${it.word}" data-mean="${it.meaning.replace(/^[^\s]+\s*/, '')}" type="button">
+    <button class="tone-card" data-key="${it.key}" data-tts="${it.tts}" type="button">
       <div class="tone-word">${it.word}</div>
       <div class="tone-label">${it.tone}</div>
+      <div class="tone-spell">${it.spell}</div>
       <div class="tone-meaning">${it.meaning}</div>
     </button>
   `).join('');
 
-  $$('.tone-card', $('#toneCards')).forEach((card) => {
+  // Cấp độ 2: 11 phụ âm ghép
+  $('#digraphCards').innerHTML = DIGRAPHS.map((d) => `
+    <button class="tone-card" data-key="${d.key}" data-tts="${d.tts}" type="button">
+      <div class="tone-word">${d.sound}</div>
+      <div class="tone-label">Đọc: "${d.read}"</div>
+      <div class="tone-meaning">${d.emoji} ${d.example}</div>
+    </button>
+  `).join('');
+
+  // Cấp độ 3: 10 vần đơn giản
+  $('#rhymeCards').innerHTML = SIMPLE_RHYMES.map((r) => `
+    <button class="tone-card" data-key="${r.key}" data-tts="${r.tts}" type="button">
+      <div class="tone-word">${r.rhyme} → ${r.word}</div>
+      <div class="tone-spell">${r.spell}</div>
+      <div class="tone-meaning">${r.emoji} ${r.meaning}</div>
+    </button>
+  `).join('');
+
+  $$('#panelTones .tone-card').forEach((card) => {
     card.addEventListener('click', () => {
-      speakAudio(null, `${card.dataset.word}. ${card.dataset.mean}.`);
+      speakAudio(card.dataset.key, card.dataset.tts);
+    });
+  });
+}
+
+/* ===== TAB 4: 3 DẠNG BÀI TẬP GHÉP VẦN ĐA DẠNG ===== */
+function renderQuiz() {
+  const body = $('#quizBody');
+
+  if (state.quizMode === 'listen') {
+    const target = ALL_TONE_ITEMS[state.quizIdx % ALL_TONE_ITEMS.length];
+    const pool = ALL_TONE_ITEMS.filter((x) => x.key !== target.key);
+    const distractors = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+    const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+    body.innerHTML = `
+      <div class="quiz-emoji">🎧</div>
+      <div class="quiz-prompt">Bé hãy nghe và chọn đúng tiếng vừa đọc nhé!</div>
+      <button class="btn-sky" id="btnReplayListen" type="button">🔊 Nghe lại câu hỏi</button>
+      <div class="quiz-options">
+        ${options.map((o) => `<button class="quiz-opt" data-k="${o.key}" type="button">${o.word}</button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="quizFb"></div>
+    `;
+
+    const playQ = () => speakAudio(target.key, target.tts);
+    $('#btnReplayListen').addEventListener('click', playQ);
+    playQ();
+
+    $$('.quiz-opt', body).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.k === target.key) {
+          btn.classList.add('ok');
+          $('#quizFb').classList.remove('bad');
+          $('#quizFb').textContent = `🎉 Giỏi lắm! Đúng là tiếng "${target.word}" (${target.meaning})!`;
+          speakAudio('praise-ok', 'Giỏi lắm! Bé chọn đúng rồi!', () => {
+            setTimeout(() => { state.quizIdx += 1; renderQuiz(); }, 600);
+          });
+        } else {
+          btn.classList.add('bad');
+          $('#quizFb').classList.add('bad');
+          $('#quizFb').textContent = 'Chưa đúng rồi, bé nghe lại rồi chọn nhé!';
+          speakAudio('praise-try', 'Chưa đúng rồi, bé thử lại nhé!');
+        }
+      });
+    });
+    return;
+  }
+
+  if (state.quizMode === 'build') {
+    const item = BUILD_EXERCISES[state.quizIdx % BUILD_EXERCISES.length];
+    const TONES = [
+      { id: 'ngang', label: 'Không dấu' },
+      { id: 'huyen', label: 'Huyền (`)' },
+      { id: 'sac', label: 'Sắc (´)' },
+      { id: 'hoi', label: 'Hỏi (ˀ)' },
+      { id: 'nang', label: 'Nặng (.)' },
+    ];
+    const toneMap = {
+      a: { ngang: 'a', huyen: 'à', sac: 'á', hoi: 'ả', nang: 'ạ' },
+      e: { ngang: 'e', huyen: 'è', sac: 'é', hoi: 'ẻ', nang: 'ẹ' },
+      o: { ngang: 'o', huyen: 'ò', sac: 'ó', hoi: 'ỏ', nang: 'ọ' },
+      i: { ngang: 'i', huyen: 'ì', sac: 'í', hoi: 'ỉ', nang: 'ị' },
+    };
+    const preview = (state.buildSel.onset || '_') + (toneMap[state.buildSel.rhyme]?.[state.buildSel.tone] || '_');
+
+    body.innerHTML = `
+      <div class="quiz-emoji">${item.emoji}</div>
+      <div class="quiz-prompt">Bé hãy ghép tiếng: <strong>"${item.hint}"</strong></div>
+      <div class="build-preview">${preview}</div>
+      <div class="build-row">
+        <div class="build-group">
+          <div class="build-group-title">1. Chọn Âm đầu</div>
+          ${item.onsets.map((o) => `<button class="chip-pick ${state.buildSel.onset === o ? 'active' : ''}" data-b-onset="${o}" type="button">${o}</button>`).join('')}
+        </div>
+        <div class="build-group">
+          <div class="build-group-title">2. Chọn Nguyên âm</div>
+          ${item.rhymes.map((r) => `<button class="chip-pick ${state.buildSel.rhyme === r ? 'active' : ''}" data-b-rhyme="${r}" type="button">${r}</button>`).join('')}
+        </div>
+        <div class="build-group">
+          <div class="build-group-title">3. Chọn Dấu thanh</div>
+          ${TONES.map((t) => `<button class="chip-pick ${state.buildSel.tone === t.id ? 'active' : ''}" data-b-tone="${t.id}" type="button">${t.label}</button>`).join('')}
+        </div>
+      </div>
+      <div style="margin-top:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+        <button class="btn-amber" id="btnHintBuild" type="button">🔊 Nghe gợi ý</button>
+        <button class="btn-sky" id="btnCheckBuild" type="button">✅ Kiểm tra tiếng bé ghép</button>
+      </div>
+      <div class="quiz-feedback" id="quizFb"></div>
+    `;
+
+    $$('[data-b-onset]', body).forEach((b) => b.addEventListener('click', () => { state.buildSel.onset = b.dataset.bOnset; renderQuiz(); }));
+    $$('[data-b-rhyme]', body).forEach((b) => b.addEventListener('click', () => { state.buildSel.rhyme = b.dataset.bRhyme; renderQuiz(); }));
+    $$('[data-b-tone]', body).forEach((b) => b.addEventListener('click', () => { state.buildSel.tone = b.dataset.bTone; renderQuiz(); }));
+    $('#btnHintBuild').addEventListener('click', () => speakAudio(item.audioKey, item.hint));
+    $('#btnCheckBuild').addEventListener('click', () => {
+      const ok = state.buildSel.onset === item.onset && state.buildSel.rhyme === item.rhyme && state.buildSel.tone === item.tone;
+      if (ok) {
+        $('#quizFb').classList.remove('bad');
+        $('#quizFb').textContent = `🎉 Tuyệt vời! Bé ghép đúng tiếng "${item.result}" (${item.hint})!`;
+        speakAudio(item.audioKey, item.hint, () => {
+          setTimeout(() => {
+            state.quizIdx += 1;
+            state.buildSel = { onset: '', rhyme: '', tone: 'ngang' };
+            renderQuiz();
+          }, 700);
+        });
+      } else {
+        $('#quizFb').classList.add('bad');
+        $('#quizFb').textContent = 'Gần đúng rồi! Bé nghe gợi ý và thử chọn lại âm/dấu nhé!';
+        speakAudio('praise-try', 'Chưa đúng rồi, bé thử lại nhé!');
+      }
+    });
+    return;
+  }
+
+  // Dạng 3: Điền chữ cái / vần còn thiếu
+  const item = FILL_EXERCISES[state.quizIdx % FILL_EXERCISES.length];
+  body.innerHTML = `
+    <div class="quiz-emoji">${item.emoji}</div>
+    <div class="quiz-prompt">Điền mảnh còn thiếu cho từ: <strong>"${item.fullWord}"</strong></div>
+    <div class="build-preview">${item.display}</div>
+    <div style="margin-bottom:10px;"><button class="btn-amber" id="btnHintFill" type="button">🔊 Nghe đọc mẫu</button></div>
+    <div class="quiz-options" style="grid-template-columns:repeat(3,1fr);">
+      ${item.choices.map((c) => `<button class="quiz-opt" data-c="${c}" type="button">${c}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="quizFb"></div>
+  `;
+  $('#btnHintFill').addEventListener('click', () => speakAudio(item.audioKey, item.fullWord));
+  speakAudio(item.audioKey, item.fullWord);
+
+  $$('.quiz-opt', body).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.c === item.answer) {
+        btn.classList.add('ok');
+        $('#quizFb').classList.remove('bad');
+        $('#quizFb').textContent = `🎉 Chính xác! Đáp án là "${item.answer}" (${item.fullWord})!`;
+        speakAudio('praise-ok', 'Giỏi lắm! Bé chọn đúng rồi!', () => {
+          setTimeout(() => { state.quizIdx += 1; renderQuiz(); }, 600);
+        });
+      } else {
+        btn.classList.add('bad');
+        $('#quizFb').classList.add('bad');
+        $('#quizFb').textContent = 'Chưa đúng rồi, bé nghe lại rồi chọn mảnh khác nhé!';
+        speakAudio('praise-try', 'Chưa đúng rồi, bé thử lại nhé!');
+      }
     });
   });
 }
@@ -215,11 +389,33 @@ function switchTab(tab) {
   $('#panelBoard').hidden = tab !== 'board';
   $('#panelTrace').hidden = tab !== 'trace';
   $('#panelTones').hidden = tab !== 'tones';
+  $('#panelQuiz').hidden = tab !== 'quiz';
   if (tab === 'trace') drawGuideLetter();
+  if (tab === 'quiz') renderQuiz();
 }
 
 function bindEvents() {
   $$('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  $$('[data-plevel]').forEach((b) => {
+    b.addEventListener('click', () => {
+      stopVoice();
+      state.phonicsLevel = b.dataset.plevel;
+      $$('[data-plevel]').forEach((x) => x.classList.toggle('active', x === b));
+      renderTones();
+    });
+  });
+
+  $$('[data-qmode]').forEach((b) => {
+    b.addEventListener('click', () => {
+      stopVoice();
+      state.quizMode = b.dataset.qmode;
+      state.quizIdx = 0;
+      state.buildSel = { onset: '', rhyme: '', tone: 'ngang' };
+      $$('[data-qmode]').forEach((x) => x.classList.toggle('active', x === b));
+      renderQuiz();
+    });
+  });
 
   $('#btnSpeakLetter').addEventListener('click', () => {
     const cur = VI_ALPHABET[state.idx];

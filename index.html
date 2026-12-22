@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>29 Chữ Cái Tiếng Việt — Học Chữ, Tập Tô &amp; Ghép Vần</title>
-  <meta name="description" content="Học 29 chữ cái tiếng Việt chuẩn có dấu, tập tô nét chấm trên bảng vẽ và ghép vần 5 thanh điệu với giọng đọc VieNeu-TTS offline." />
+  <title>29 Chữ Cái Tiếng Việt — Học Chữ, Tập Tô &amp; Ghép Vần Chuẩn GDPT 2018</title>
+  <meta name="description" content="Học 29 chữ cái tiếng Việt chuẩn Bộ GD&ĐT, tập tô nét chấm, ghép vần 3 cấp độ (6 thanh điệu, 11 phụ âm ghép, 10 vần đơn giản) và 3 dạng bài tập có giọng VieNeu-TTS offline." />
   <meta name="theme-color" content="#0ea5e9" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=2" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <span class="brand-icon" aria-hidden="true">🔤</span>
       <div>
-        <div class="brand-title">29 Chữ Cái Tiếng Việt</div>
-        <div class="brand-sub">Học phát âm · Tập tô nét · Ghép vần vui</div>
+        <div class="brand-title">29 Chữ Cái &amp; Ghép Vần</div>
+        <div class="brand-sub">Chuẩn Bộ GD&amp;ĐT (GDPT 2018) · Giọng VieNeu-TTS</div>
       </div>
     </div>
     <div class="stat-pill" title="Số chữ bé đã học">
@@ -29,10 +29,11 @@
   </header>
 
   <main class="container">
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="board" role="tab" aria-selected="true" type="button">🔤 Bảng 29 Chữ Cái</button>
-      <button class="tab-btn" data-tab="trace" role="tab" aria-selected="false" type="button">✏️ Bé Tập Tô Chữ</button>
-      <button class="tab-btn" data-tab="tones" role="tab" aria-selected="false" type="button">🧩 Ghép Vần &amp; 5 Dấu</button>
+    <nav class="tabs four" role="tablist">
+      <button class="tab-btn active" data-tab="board" role="tab" aria-selected="true" type="button">🔤 29 Chữ Cái</button>
+      <button class="tab-btn" data-tab="trace" role="tab" aria-selected="false" type="button">✏️ Tập Tô Chữ</button>
+      <button class="tab-btn" data-tab="tones" role="tab" aria-selected="false" type="button">🧩 Học Ghép Vần</button>
+      <button class="tab-btn" data-tab="quiz" role="tab" aria-selected="false" type="button">🎯 Bài Tập Vui</button>
     </nav>
 
     <!-- TAB 1: BẢNG 29 CHỮ CÁI -->
@@ -40,9 +41,9 @@
       <div class="spotlight" id="letterSpotlight">
         <div class="spot-char" id="spotChar">A a</div>
         <div class="spot-info">
-          <div class="spot-emoji" id="spotEmoji">🍎</div>
+          <div class="spot-emoji" id="spotEmoji">🍈</div>
           <h2 id="spotWord">Quả na</h2>
-          <p id="spotHint">Chạm vào từng chữ cái bên dưới để nghe phát âm tiếng Việt chuẩn nhé!</p>
+          <p id="spotHint">Chạm vào từng chữ cái bên dưới để nghe phát âm tiếng Việt chuẩn Bộ GD&amp;ĐT nhé!</p>
           <div class="spot-actions">
             <button class="btn-sky" id="btnSpeakLetter" type="button">🔊 Nghe phát âm</button>
             <button class="btn-amber" id="btnGoTrace" type="button">✏️ Tập tô chữ này</button>
@@ -71,18 +72,51 @@
       </div>
     </section>
 
-    <!-- TAB 3: GHÉP VẦN & 5 THANH ĐIỆU -->
+    <!-- TAB 3: HỌC GHÉP VẦN CHUẨN BỘ GD&ĐT (3 CẤP ĐỘ) -->
     <section class="panel" id="panelTones" hidden>
       <div class="card">
-        <h2 style="margin-bottom:6px;">🧩 Ghép Tiếng &amp; 5 Thanh Điệu Tiếng Việt</h2>
-        <p style="color:var(--muted);margin-bottom:16px;">Chọn một tiếng gốc rồi chạm vào các dấu thanh (không dấu, huyền, sắc, hỏi, ngã, nặng) để nghe cách đọc thay đổi nhé!</p>
-        <div class="word-families" id="wordFamilies"></div>
-        <div class="tone-cards" id="toneCards"></div>
+        <div class="sub-tabs" role="group" aria-label="Chọn cấp độ ghép vần">
+          <button class="sub-tab active" data-plevel="1" type="button">1️⃣ Âm đơn + 6 Thanh</button>
+          <button class="sub-tab" data-plevel="2" type="button">2️⃣ 11 Phụ Âm Ghép</button>
+          <button class="sub-tab" data-plevel="3" type="button">3️⃣ 10 Vần Đơn Giản</button>
+        </div>
+
+        <div id="phonicsLevel1">
+          <h3 class="sec-title">Cấp độ 1: Ghép Phụ âm + Nguyên âm + 6 Thanh điệu</h3>
+          <p class="sec-sub">Chọn họ tiếng rồi chạm từng thẻ để nghe giọng VieNeu-TTS đánh vần chuẩn Bộ GD&amp;ĐT!</p>
+          <div class="word-families" id="wordFamilies"></div>
+          <div class="tone-cards" id="toneCards"></div>
+        </div>
+
+        <div id="phonicsLevel2" hidden>
+          <h3 class="sec-title">Cấp độ 2: 11 Phụ âm ghép chuẩn Tiếng Việt 1</h3>
+          <p class="sec-sub">ch, gh, gi, kh, ng, ngh, nh, ph, qu, th, tr — chạm để nghe phát âm &amp; đánh vần mẫu!</p>
+          <div class="tone-cards" id="digraphCards"></div>
+        </div>
+
+        <div id="phonicsLevel3" hidden>
+          <h3 class="sec-title">Cấp độ 3: 10 Vần đơn giản có âm cuối &amp; nguyên âm đôi</h3>
+          <p class="sec-sub">an, at, am, ao, ai, oi, on, ân, ông, ươi — chạm để nghe đánh vần từng vần!</p>
+          <div class="tone-cards" id="rhymeCards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 3 DẠNG BÀI TẬP GHÉP VẦN ĐA DẠNG -->
+    <section class="panel" id="panelQuiz" hidden>
+      <div class="card">
+        <div class="sub-tabs" role="group" aria-label="Chọn dạng bài tập ghép vần">
+          <button class="sub-tab active" data-qmode="listen" type="button">🎧 Nghe &amp; Chọn Tiếng</button>
+          <button class="sub-tab" data-qmode="build" type="button">🧱 Ghép Âm + Vần + Dấu</button>
+          <button class="sub-tab" data-qmode="fill" type="button">✍️ Điền Chữ Còn Thiếu</button>
+        </div>
+
+        <div id="quizBody" class="quiz-body"></div>
       </div>
     </section>
   </main>
 
   <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-  <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/app.js?v=2"></script>
 </body>
 </html>
