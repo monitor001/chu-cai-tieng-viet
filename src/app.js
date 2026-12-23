@@ -350,16 +350,17 @@ function renderQuiz() {
     const item = BUILD_EXERCISES[state.quizIdx % BUILD_EXERCISES.length];
     const TONES = [
       { id: 'ngang', label: 'Không dấu' },
-      { id: 'huyen', label: 'Huyền (`)' },
-      { id: 'sac', label: 'Sắc (´)' },
-      { id: 'hoi', label: 'Hỏi (ˀ)' },
-      { id: 'nang', label: 'Nặng (.)' },
+      { id: 'huyen', label: 'Huyền' },
+      { id: 'sac', label: 'Sắc' },
+      { id: 'hoi', label: 'Hỏi' },
+      { id: 'nang', label: 'Nặng' },
     ];
     const toneMap = {
       a: { ngang: 'a', huyen: 'à', sac: 'á', hoi: 'ả', nang: 'ạ' },
       e: { ngang: 'e', huyen: 'è', sac: 'é', hoi: 'ẻ', nang: 'ẹ' },
       o: { ngang: 'o', huyen: 'ò', sac: 'ó', hoi: 'ỏ', nang: 'ọ' },
       i: { ngang: 'i', huyen: 'ì', sac: 'í', hoi: 'ỉ', nang: 'ị' },
+      u: { ngang: 'u', huyen: 'ù', sac: 'ú', hoi: 'ủ', nang: 'ụ' },
     };
     const preview = (state.buildSel.onset || '_') + (toneMap[state.buildSel.rhyme]?.[state.buildSel.tone] || '_');
 
