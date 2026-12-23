@@ -60,7 +60,7 @@ function speakAudio(key, fallbackText, onEnd) {
     }
   };
   if (!key) { fallback(); return; }
-  const el = new Audio(`./assets/audio/${key}.mp3?v=2`);
+  const el = new Audio(`./assets/audio/${key}.mp3?v=3`);
   voiceEl = el;
   el.onended = () => { if (voiceEl === el) voiceEl = null; finish(); };
   el.onerror = () => { if (voiceEl === el) voiceEl = null; fallback(); };
