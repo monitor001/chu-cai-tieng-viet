@@ -9,7 +9,8 @@
   <meta name="theme-color" content="#0ea5e9" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <script id="fullview-embed-detect">(function(){try{if(window.self!==window.top)document.documentElement.classList.add('is-embedded');}catch(e){document.documentElement.classList.add('is-embedded');}})();</script>
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <header class="topbar">
@@ -60,7 +61,7 @@
           <button class="btn-ghost" id="btnNextTrace" type="button">Chữ sau →</button>
         </div>
         <div class="canvas-box">
-          <canvas id="traceCanvas" width="360" height="320"></canvas>
+          <canvas id="traceCanvas" width="360" height="320" aria-label="Khung tập tô chữ cái"></canvas>
         </div>
         <div class="trace-tools">
           <div class="color-dots" id="colorDots"></div>
